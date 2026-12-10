@@ -1,31 +1,62 @@
 # incognix-core
 
-A zero-cloud, local-first JavaScript privacy protection and reversible PII redaction engine for AI prompts, logs, and backend pipelines.
+**A local-first JavaScript engine for finding and redacting sensitive data in text.**
+
+Scan text, replace detected values with reversible placeholders, and restore them when needed. The library is designed for use cases such as AI prompts, logs, and application pipelines.
+
+[Installation](#installation) · [Quick start](#quick-start) · [Development](#development) · [Limitations](#limitations)
 
 ## Installation
 
+Requires Node.js 20 or newer.
+
 ```bash
 npm install incognix-core
-import { redact, restore, scan, createEngine } from "incognix-core";
+```
 
-const prompt =
-  "Email harsh@example.com or call +91 9876543210 with key sk-proj-1234567890abcdefghijklmnop";
+## Quick start
 
-// 1. Redact sensitive data into reversible tokens
-const { redactedText, tokens, risk } = redact(prompt);
+```js
+import { redact, restore, createEngine } from "incognix-core";
+
+const text = "Email harsh@example.com or call +91 9876543210";
+
+// Replace detected values with placeholders and inspect the risk summary.
+const { redactedText, tokens, risk } = redact(text);
 console.log(redactedText);
-// -> "Email [EMAIL_1] or call [PHONE_1] with key [API_KEY_1]"
 console.log(risk);
-// -> { score: 100, level: "critical", totalFindings: 3, breakdown: { EMAIL: 1, PHONE: 1, API_KEY: 1 } }
 
-// 2. Restore original values locally after LLM processing
-const restored = restore(redactedText, tokens);
-console.log(restored === prompt); // true
+// Restore values using the token mapping.
+const original = restore(redactedText, tokens);
+console.log(original === text);
 
+// Configure an engine for your use case.
+const engine = createEngine({ country: "IN", detectors: { ip: false } });
+const findings = engine.scan("Call 9876543210");
+console.log(findings);
+```
 
-const engine = createEngine({
-  country: "IN",
-  detectors: { ip: false },
-});
+The package also exports `scan` for inspecting text. Keep token mappings private: they can contain the original sensitive values.
 
-const result = engine.scan("Call 9876543210");
+## Development
+
+```bash
+git clone https://github.com/harshmaurya140-tech/incognix-core.git
+cd incognix-core
+npm install
+npm test
+```
+
+The source lives in `src/` and tests in `test/`. The package uses JavaScript ES modules and `libphonenumber-js`.
+
+## Limitations
+
+Detection can miss sensitive information or flag harmless text. Redaction and reversible placeholders are not encryption and do not guarantee anonymity or prevent all disclosure. Review results and assess suitability before using the library with real sensitive data.
+
+## Related project
+
+[Incognix](https://github.com/harshmaurya140-tech/HACKDAY) explores privacy-conscious prompting through a Chrome extension.
+
+## License
+
+[MIT](LICENSE)
