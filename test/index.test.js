@@ -429,6 +429,18 @@ test("createEngine() preserves default configuration across calls", () => {
   assert.equal(result.redactedText, "Call [PHONE_1] or [PHONE_2]");
 });
 
+test("engine detector defaults persist unless explicitly overridden", () => {
+  const engine = createEngine({ detectors: { ip: false, email: false } });
+  const text = "Contact harsh@example.com at 192.168.1.10";
+
+  assert.deepEqual(engine.scan(text).findings, []);
+  assert.equal(engine.redact(text).redactedText, text);
+  assert.deepEqual(engine.scan(text, { detectors: { email: true } }).findings.map(f => f.type), ["EMAIL"]);
+  assert.deepEqual(engine.scan(text, { detectors: { ip: true } }).findings.map(f => f.type), ["IP_ADDRESS"]);
+  assert.deepEqual(engine.scan(text).findings, []);
+  assert.throws(() => engine.scan(text, { detectors: null }), TypeError);
+});
+
 test("Handles clean text with zero findings", () => {
   const result = redact("Summarize the quarterly roadmap.");
 

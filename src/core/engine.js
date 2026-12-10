@@ -142,7 +142,7 @@ export function createEngine(defaultOptions = {}) {
     return {
       country: override.country ?? baseConfig.country,
       creditCard: { ...baseConfig.creditCard, ...override.creditCard },
-      detectors: { ...baseConfig.detectors, ...override.detectors },
+      detectors: { ...baseConfig.detectors, ...callOptions.detectors },
     };
   };
 
