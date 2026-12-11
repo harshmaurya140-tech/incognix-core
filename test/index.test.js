@@ -375,6 +375,11 @@ test("Restores original text accurately with detokenize()", () => {
   assert.equal(restored, original);
 });
 
+test("restoring a token does not expand token-like text inside its original value", () => {
+  const tokens = { "[CUSTOM_1]": "literal [CUSTOM_2]", "[CUSTOM_2]": "secret" };
+  assert.equal(detokenize("[CUSTOM_1] and [CUSTOM_2]", tokens), "literal [CUSTOM_2] and secret");
+});
+
 test("Returns unchanged text when findings array is empty", () => {
   const result = tokenize("Clean prompt with no secrets", []);
 

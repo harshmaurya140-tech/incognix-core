@@ -132,11 +132,9 @@ export function detokenize(redactedText, tokens = {}) {
     throw new TypeError("Tokens must be a plain object");
   }
 
-  let restored = redactedText;
+  const keys = Object.keys(tokens).filter(Boolean).sort((a, b) => b.length - a.length);
+  if (keys.length === 0) return redactedText;
 
-  for (const [token, originalValue] of Object.entries(tokens)) {
-    restored = restored.split(token).join(originalValue);
-  }
-
-  return restored;
+  const pattern = new RegExp(keys.map((key) => key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g");
+  return redactedText.replace(pattern, (token) => tokens[token]);
 }
